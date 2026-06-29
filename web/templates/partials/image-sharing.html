@@ -23,7 +23,7 @@
             <span class="text-dr-text-gray dark:text-dr-text-gray-light" id="file-label">Click, drag, or paste
                 image</span>
         </div>
-        <input id="image-input" type="file" name="image" accept="image/*" class="hidden"
+        <input id="image-input" type="file" name="image" accept="image/*,video/quicktime,.mov" class="hidden"
             onchange="handleFileSelect(this)" />
     </label>
 
@@ -53,6 +53,11 @@
         <img id="preview-img"
             class="w-full max-h-80 object-contain rounded-md border border-dr-border-secondary dark:border-dr-border-secondary-dark"
             alt="Preview">
+        <video id="preview-video"
+            class="hidden w-full max-h-80 object-contain rounded-md border border-dr-border-secondary dark:border-dr-border-secondary-dark"
+            controls muted playsinline>
+            <source id="preview-video-source" src="" type="video/quicktime">
+        </video>
     </div>
 
     <div id="image-result"></div>
@@ -83,6 +88,9 @@
     function resetImageUpload() {
         // Hide preview and result
         document.getElementById('image-preview').classList.add('hidden');
+        document.getElementById('preview-img').classList.remove('hidden');
+        document.getElementById('preview-video').classList.add('hidden');
+        document.getElementById('preview-video').src = '';
         document.getElementById('image-result').innerHTML = '';
 
         // Reset file input and label
@@ -115,10 +123,10 @@
         const files = event.dataTransfer.files;
         if (files && files[0]) {
             // Check if it's an image
-            if (files[0].type.startsWith('image/')) {
+            if (files[0].type.startsWith('image/') || files[0].type === 'video/quicktime' || files[0].name.endsWith('.mov')) {
                 processFile(files[0]);
             } else {
-                document.getElementById('image-result').innerHTML = '<div class="mt-4 text-dr-orange dark:text-dr-orange-dark">Please drop an image file</div>';
+                document.getElementById('image-result').innerHTML = '<div class="mt-4 text-dr-orange dark:text-dr-orange-dark">Please drop an image or .mov file</div>';
             }
         }
     }
@@ -137,13 +145,28 @@
         // Show preview
         const previewDiv = document.getElementById('image-preview');
         const previewImg = document.getElementById('preview-img');
+        const previewVideo = document.getElementById('preview-video');
+        
+        const isVideo = file.type === 'video/quicktime' || file.name.endsWith('.mov');
 
-        const reader = new FileReader();
-        reader.onload = function (e) {
-            previewImg.src = e.target.result;
+        if (isVideo) {
+            previewImg.classList.add('hidden');
+            const videoSource = document.getElementById('preview-video-source');
+            videoSource.src = URL.createObjectURL(file);
+            videoSource.type = file.type || 'video/quicktime';
+            previewVideo.load();
+            previewVideo.classList.remove('hidden');
             previewDiv.classList.remove('hidden');
-        };
-        reader.readAsDataURL(file);
+        } else {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                previewVideo.classList.add('hidden');
+                previewImg.src = e.target.result;
+                previewImg.classList.remove('hidden');
+                previewDiv.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
 
         // Auto-upload after showing preview
         await uploadImage(file);
