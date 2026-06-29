@@ -44,20 +44,44 @@
         <!-- Options -->
         <div class="space-y-2 mt-4">
             <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="mode" value="public" checked class="w-4 h-4 rounded-full accent-dr-orange dark:accent-dr-orange-dark" />
-                <span class="text-dr-text-body dark:text-dr-text-body-dark">Public</span>
+                <input type="radio" name="mode" value="normal" checked class="w-4 h-4 rounded-full accent-dr-orange dark:accent-dr-orange-dark" />
+                <span class="text-dr-text-body dark:text-dr-text-body-dark">Normal</span>
             </label>
 
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input type="radio" name="mode" value="encrypted" class="w-4 h-4 rounded-full accent-dr-orange dark:accent-dr-orange-dark" />
-                <span class="text-dr-text-body dark:text-dr-text-body-dark">Encrypted</span>
-            </label>
+            <div class="relative flex items-center gap-1.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" name="mode" value="encrypted" class="w-4 h-4 rounded-full accent-dr-orange dark:accent-dr-orange-dark" />
+                    <span class="text-dr-text-body dark:text-dr-text-body-dark">Encrypted</span>
+                </label>
+                <span class="group inline-flex items-center" tabindex="0" aria-label="About encrypted pastes">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                    </svg>
+                    <span role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
+                        Encrypted in your browser. No preview in Teams or Discord. Links are longer.
+                    </span>
+                </span>
+            </div>
 
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input id="code-onetime-checkbox" type="checkbox" name="self_destruct" value="true" checked
-                    class="w-4 h-4 rounded accent-dr-orange dark:accent-dr-orange-dark" />
-                <span class="text-dr-text-body dark:text-dr-text-body-dark">One-time view</span>
-            </label>
+            <div class="relative flex items-center gap-1.5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input id="code-onetime-checkbox" type="checkbox" name="self_destruct" value="true" checked
+                        class="w-4 h-4 rounded accent-dr-orange dark:accent-dr-orange-dark" />
+                    <span class="text-dr-text-body dark:text-dr-text-body-dark">One-time view</span>
+                </label>
+                <span class="group inline-flex items-center" tabindex="0" aria-label="About one-time pastes">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 16v-4" />
+                        <path d="M12 8h.01" />
+                    </svg>
+                    <span role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
+                        Opens a reveal page, no preview in Teams or Discord. Deleted after reveal.
+                    </span>
+                </span>
+            </div>
         </div>
 
         <button type="submit" class="w-full text-white py-2 rounded-md transition-colors mt-3 bg-dr-orange dark:bg-dr-orange-dark hover:opacity-90">
