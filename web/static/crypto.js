@@ -72,6 +72,36 @@ async function importKey(base64url) {
     );
 }
 
+// Generate a random 16-byte salt as base64url (for password key derivation)
+function generateSalt() {
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const base64 = btoa(String.fromCharCode(...salt));
+    return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '');
+}
+
+// Derive an AES-GCM key from a password using PBKDF2-SHA256
+async function deriveKeyFromPassword(password, saltB64url, iterations = 600000) {
+    const base64 = saltB64url.replace(/-/g, '+').replace(/_/g, '/');
+    const padding = '='.repeat((4 - base64.length % 4) % 4);
+    const salt = Uint8Array.from(atob(base64 + padding), c => c.charCodeAt(0));
+
+    const material = await crypto.subtle.importKey(
+        "raw",
+        new TextEncoder().encode(password),
+        "PBKDF2",
+        false,
+        ["deriveKey"]
+    );
+
+    return await crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: salt, iterations: iterations, hash: "SHA-256" },
+        material,
+        { name: "AES-GCM", length: 128 },
+        true,
+        ["encrypt", "decrypt"]
+    );
+}
+
 // Encrypt file data (for images)
 async function encryptFile(fileData, key) {
     const iv = crypto.getRandomValues(new Uint8Array(12));

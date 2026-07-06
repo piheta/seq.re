@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/piheta/seq.re/internal/features/tasks"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -83,6 +84,8 @@ func isValidRoutePrefix(path string) bool {
 		return true
 	case strings.HasPrefix(path, "/p/"):
 		return true
+	case strings.HasPrefix(path, "/t/"):
+		return true
 	case len(path) == 7 && path[0] == '/':
 		return true
 	default:
@@ -95,6 +98,9 @@ func normalizePath(path string) string {
 	for i, part := range parts {
 		if len(part) == 6 && !isKnownResource(part) {
 			parts[i] = "{short}"
+		}
+		if len(part) == tasks.IDLength {
+			parts[i] = "{id}"
 		}
 	}
 	return strings.Join(parts, "/")

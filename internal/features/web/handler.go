@@ -47,6 +47,10 @@ func (h *WebHandler) ServeIPTab(w http.ResponseWriter, _ *http.Request) error {
 	return h.templateService.RenderIndexTemplate(w, "ip-detection.html", nil)
 }
 
+func (h *WebHandler) ServeTasksTab(w http.ResponseWriter, _ *http.Request) error {
+	return h.templateService.RenderIndexTemplate(w, "tasks-home.html", nil)
+}
+
 func (h *WebHandler) DetectIP(w http.ResponseWriter, r *http.Request) error {
 	ip := shared.GetIP(r)
 

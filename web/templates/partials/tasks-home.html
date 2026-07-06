@@ -1,0 +1,174 @@
+<div class="space-y-4">
+    <div class="flex items-center gap-2 mb-4">
+        <svg class="w-5 h-5 text-dr-emerald dark:text-dr-emerald-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4">
+            </path>
+        </svg>
+        <h2 class="text-dr-text-heading dark:text-dr-text-heading-dark">Tasks</h2>
+    </div>
+
+    <p class="text-sm text-dr-text-gray dark:text-dr-text-gray-light">
+        A daily task list you can open on any device with its link. Unfinished tasks roll over to the next day,
+        daily habits track streaks, no account needed.
+    </p>
+
+    <form id="tasks-create-form" onsubmit="createTaskList(event)" class="space-y-2">
+        <div class="relative flex items-center gap-1.5">
+            <label class="flex items-center gap-2 cursor-pointer">
+                <input id="tasks-encrypt-checkbox" type="checkbox" onchange="toggleTasksPassword()"
+                    class="w-4 h-4 rounded accent-dr-emerald dark:accent-dr-emerald-dark" />
+                <span class="text-dr-text-heading dark:text-dr-text-heading-dark">Protect with password</span>
+            </label>
+            <span class="group inline-flex items-center" tabindex="0" aria-label="About encrypted task lists">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                </svg>
+                <span role="tooltip"
+                    class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
+                    Encrypted in your browser. The server never sees your tasks. If you forget the password, the list is
+                    unrecoverable.
+                </span>
+            </span>
+        </div>
+        <div id="tasks-password-fields" class="hidden relative">
+            <label for="tasks-password" class="sr-only">Password</label>
+            <input id="tasks-password" type="password" placeholder="Password" autocomplete="new-password" minlength="4"
+                class="w-full pl-4 pr-11 py-2 rounded-md focus:outline-none border-2 border-dr-border-secondary dark:border-dr-border-secondary-dark bg-dr-bg dark:bg-dr-bg-dark text-dr-text-heading dark:text-dr-text-heading-dark focus:border-dr-emerald dark:focus:border-dr-emerald-dark">
+            <button type="button" onclick="toggleTasksPasswordVisibility()" aria-label="Show password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-dr-text-muted dark:text-dr-text-muted-dark hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark">
+                <svg id="tasks-password-eye" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                    </path>
+                </svg>
+                <svg id="tasks-password-eye-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18">
+                    </path>
+                </svg>
+            </button>
+        </div>
+        <button id="tasks-create-btn" type="submit"
+            class="w-full text-white py-2 rounded-md transition-colors mt-1 bg-dr-emerald dark:bg-dr-emerald-dark hover:opacity-90">
+            Create Task List
+        </button>
+    </form>
+
+    <div id="tasks-create-error" class="hidden text-sm text-dr-orange dark:text-dr-orange-dark"></div>
+
+    <div id="tasks-recents" class="hidden pt-2">
+        <h3 class="text-sm font-medium text-dr-text-gray dark:text-dr-text-gray-light mb-1">Recent lists</h3>
+        <ul id="tasks-recents-list" class="divide-y divide-dr-border dark:divide-dr-border-dark"></ul>
+    </div>
+
+</div>
+
+<script>
+    function toggleTasksPassword() {
+        const on = document.getElementById('tasks-encrypt-checkbox').checked;
+        document.getElementById('tasks-password-fields').classList.toggle('hidden', !on);
+        document.getElementById('tasks-password').required = on;
+    }
+
+    function toggleTasksPasswordVisibility() {
+        const input = document.getElementById('tasks-password');
+        const show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        document.getElementById('tasks-password-eye').classList.toggle('hidden', show);
+        document.getElementById('tasks-password-eye-off').classList.toggle('hidden', !show);
+    }
+
+    async function createTaskList(event) {
+        event.preventDefault();
+
+        const errorDiv = document.getElementById('tasks-create-error');
+        const btn = document.getElementById('tasks-create-btn');
+        const encrypted = document.getElementById('tasks-encrypt-checkbox').checked;
+        errorDiv.classList.add('hidden');
+
+        const starterDoc = JSON.stringify({schema: 1, name: "", updatedAt: 0, tasks: []});
+        const body = {data: starterDoc, encrypted: false};
+        let exportedKey = null;
+
+        try {
+            if (encrypted) {
+                const password = document.getElementById('tasks-password').value;
+                btn.disabled = true;
+                btn.textContent = 'Deriving key…';
+                const salt = generateSalt();
+                const iterations = 600000;
+                const key = await deriveKeyFromPassword(password, salt, iterations);
+                exportedKey = await exportKey(key);
+                body.data = await encrypt(starterDoc, key);
+                body.encrypted = true;
+                body.salt = salt;
+                body.kdfIterations = iterations;
+            }
+
+            btn.disabled = true;
+            btn.textContent = 'Creating…';
+            const response = await fetch('/api/tasks', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(body)
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to create task list');
+            }
+
+            const result = await response.json();
+            if (exportedKey) {
+                try {sessionStorage.setItem('seqre-task-key-' + result.id, exportedKey);} catch { }
+            }
+            location.href = '/t/' + result.id;
+        } catch (error) {
+            errorDiv.textContent = 'Error: ' + error.message;
+            errorDiv.classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Create Task List';
+        }
+    }
+
+    (function renderTaskRecents() {
+        let recents = [];
+        try {
+            recents = JSON.parse(localStorage.getItem('seqre-task-lists') || '[]');
+        } catch { }
+        if (!Array.isArray(recents) || recents.length === 0) return;
+
+        const container = document.getElementById('tasks-recents');
+        const list = document.getElementById('tasks-recents-list');
+        container.classList.remove('hidden');
+
+        for (const entry of recents.slice(0, 5)) {
+            const li = document.createElement('li');
+            li.className = 'py-2 flex items-center gap-2';
+
+            const link = document.createElement('a');
+            link.href = '/t/' + entry.id;
+            link.className = 'flex-1 min-w-0 truncate text-dr-text-heading dark:text-dr-text-heading-dark hover:opacity-80 transition-opacity';
+            link.textContent = entry.encrypted
+                ? '🔒 Encrypted list · ' + entry.id.slice(0, 6) + '…'
+                : (entry.name || 'Untitled list');
+            li.appendChild(link);
+
+            const when = document.createElement('span');
+            when.className = 'text-xs text-dr-text-muted dark:text-dr-text-muted-dark whitespace-nowrap';
+            when.textContent = new Date(entry.lastOpened).toLocaleDateString();
+            li.appendChild(when);
+
+            list.appendChild(li);
+        }
+    })();
+</script>
