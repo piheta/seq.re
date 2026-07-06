@@ -17,6 +17,7 @@ import (
 	"github.com/piheta/seq.re/internal/features/paste"
 	"github.com/piheta/seq.re/internal/features/secret"
 	"github.com/piheta/seq.re/internal/features/seqre"
+	"github.com/piheta/seq.re/internal/features/tasks"
 	"github.com/piheta/seq.re/internal/features/web"
 	"github.com/piheta/seq.re/internal/metrics"
 	localmw "github.com/piheta/seq.re/internal/middleware"
@@ -60,6 +61,7 @@ func main() {
 	secretRepo := secret.NewSecretRepo(config.DB)
 	imageRepo := img.NewImageRepo(config.DB)
 	pasteRepo := paste.NewPasteRepo(config.DB)
+	taskListRepo := tasks.NewTaskListRepo(config.DB)
 
 	templateService := shared.NewTemplateService(version, config.Config.ContactEmail)
 
@@ -68,6 +70,7 @@ func main() {
 	secretService := secret.NewSecretService(secretRepo)
 	imageService := img.NewImageService(imageRepo, config.GetDataPath()+"/imgs")
 	pasteService := paste.NewPasteService(pasteRepo)
+	taskListService := tasks.NewTaskListService(taskListRepo)
 
 	imageService.StartCleanupWorker(1 * time.Hour)
 
@@ -76,16 +79,19 @@ func main() {
 	imageCollector := metrics.NewImageCollector(imageRepo)
 	pasteCollector := metrics.NewPasteCollector(pasteRepo)
 	secretCollector := metrics.NewSecretCollector(secretRepo)
+	taskListCollector := metrics.NewTaskListCollector(taskListRepo)
 	prometheus.MustRegister(linkCollector)
 	prometheus.MustRegister(imageCollector)
 	prometheus.MustRegister(pasteCollector)
 	prometheus.MustRegister(secretCollector)
+	prometheus.MustRegister(taskListCollector)
 
 	ipHandler := ip.NewIPHandler(ipService)
 	linkHandler := link.NewLinkHandler(linkService, templateService)
 	secretHandler := secret.NewSecretHandler(secretService, templateService)
 	imageHandler := img.NewImageHandler(imageService, templateService)
 	pasteHandler := paste.NewPasteHandler(pasteService, templateService)
+	taskListHandler := tasks.NewTaskListHandler(taskListService, templateService)
 	seqreHandler := seqre.NewSeqreHandler(version, commit, date)
 	webHandler := web.NewWebHandler(templateService, version)
 
@@ -100,6 +106,7 @@ func main() {
 	mux.Handle("GET /tab/secret", mw.Public(webHandler.ServeSecretTab))
 	mux.Handle("GET /tab/code", mw.Public(webHandler.ServeCodeTab))
 	mux.Handle("GET /tab/ip", mw.Public(webHandler.ServeIPTab))
+	mux.Handle("GET /tab/tasks", mw.Public(webHandler.ServeTasksTab))
 	mux.Handle("GET /web/detect-ip", mw.Public(webHandler.DetectIP))
 
 	// API routes
@@ -121,6 +128,11 @@ func main() {
 	mux.Handle("POST /api/pastes", localmw.RateLimit(2, 5, mw.Public(pasteHandler.CreatePaste)))
 	mux.Handle("GET /p/{short}", localmw.RateLimit(2, 5, mw.Public(pasteHandler.GetPasteByShort)))
 	mux.Handle("POST /api/pastes/{short}/onetime", localmw.RateLimit(2, 5, mw.Public(pasteHandler.RevealOneTimePaste)))
+
+	mux.Handle("POST /api/tasks", localmw.RateLimit(2, 5, mw.Public(taskListHandler.CreateTaskList)))
+	mux.Handle("GET /api/tasks/{id}", localmw.RateLimit(2, 5, mw.Public(taskListHandler.GetTaskList)))
+	mux.Handle("PUT /api/tasks/{id}", localmw.RateLimit(2, 5, mw.Public(taskListHandler.SaveTaskList)))
+	mux.Handle("GET /t/{id}", localmw.RateLimit(2, 5, mw.Public(taskListHandler.ServeTasksPage)))
 
 	mux.Handle("GET /{short}", localmw.RateLimit(2, 5, mw.Public(linkHandler.RedirectByShort)))
 

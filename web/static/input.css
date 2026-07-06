@@ -42,6 +42,9 @@
   --color-dr-green: #16a34a;
   --color-dr-green-dark: #7cffc9;
 
+  --color-dr-emerald: #059669;
+  --color-dr-emerald-dark: #34d399;
+
   --color-dr-indigo: #4f46e5;
   --color-dr-indigo-dark: #66b2ff;
 
@@ -50,6 +53,9 @@
 
   --color-dr-purple: #9333ea;
   --color-dr-purple-dark: #d550ff;
+
+  --color-dr-red: #dc2626;
+  --color-dr-red-dark: #f87171;
 
   --color-dr-border-secondary: #d1d5db;
   --color-dr-border-secondary-dark: #474e51;

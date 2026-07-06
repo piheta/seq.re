@@ -36,8 +36,13 @@ func GetIP(r *http.Request) string {
 }
 
 func CreateShort() string {
+	return CreateID(6)
+}
+
+// CreateID returns a random id of n chars from a 64-char alphabet (6 bits of entropy per char).
+func CreateID(n int) string {
 	const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
-	b := make([]byte, 6)
+	b := make([]byte, n)
 	rand.Read(b) // nolint
 	for i := range b {
 		b[i] = chars[b[i]%byte(len(chars))]

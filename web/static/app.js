@@ -154,6 +154,20 @@ function setActiveTab(button) {
 
     button.classList.remove('text-dr-text-gray', 'dark:text-dr-text-gray-light');
     button.classList.add('bg-dr-bg-subtle', 'dark:bg-dr-bg-subtle-dark', 'text-dr-text-heading', 'dark:text-dr-text-heading-dark', 'active-tab');
+
+    // Expiry note: task lists have their own copy (90-day rolling instead of
+    // 7 days), and IP detection stores nothing so it shows none
+    const tab = button.getAttribute('hx-get');
+    const isTasks = tab === '/tab/tasks';
+    const isIP = tab === '/tab/ip';
+    const note = document.getElementById('expiry-note');
+    const linksNote = document.getElementById('expiry-note-links');
+    const tasksNote = document.getElementById('expiry-note-tasks');
+    if (note && linksNote && tasksNote) {
+        note.classList.toggle('hidden', isIP);
+        linksNote.classList.toggle('hidden', isTasks || isIP);
+        tasksNote.classList.toggle('hidden', !isTasks);
+    }
 }
 
 // Initialize on page load

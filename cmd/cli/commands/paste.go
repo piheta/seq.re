@@ -13,6 +13,7 @@ import (
 )
 
 // PasteCreate reads a file and creates a paste
+//
 //nolint:revive // encrypted and onetime flags are acceptable for control flow
 func PasteCreate(apiClient *client.Client, filePath string, language string, encrypted bool, onetime bool) error {
 	// Read file content

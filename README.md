@@ -15,6 +15,7 @@ A self-hostable collection of everyday utilities — URL shortening, IP lookup, 
 - **Secret Sharing** - Create one-time use encrypted links for sensitive text
 - **Image Sharing** - Upload and share images with optional encryption and one-time viewing
 - **Code Sharing** - Share code snippets with syntax highlighting support and optional encryption
+- **Task Lists** - Daily todo lists with rollover of unfinished tasks, daily habits with streaks, history, multi-device access via link/QR, and optional password encryption
 - **IP Detection** - Lookup your IP with support for proxied requests (X-Forwarded-For, X-Real-IP)
 - **End-to-End Encryption** - Optional client-side encryption for URLs, images, and pastes
 - **One-Time Resources** - Auto-delete links, images, secrets, or pastes after first access

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - seq.re</title>
+    <link rel="icon" type="image/webp" href="/static/favicon.webp">
+    <link rel="stylesheet" href="/static/tailwind.min.css">
+    <script src="/static/crypto.js"></script>
+    <script src="/static/app.js"></script>
+    <script src="/static/qrcode.min.js"></script>
+    <style>
+        body {
+            color-scheme: light;
+            background-image: radial-gradient(#ffffff 15%, transparent 0);
+            background-size: 30px 30px;
+        }
+
+        .dark body {
+            color-scheme: dark !important;
+            background-image: radial-gradient(#111415 15%, transparent 0);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen bg-dr-bg-page dark:bg-dr-bg-page-dark py-8 px-4">
+    <div class="max-w-2xl mx-auto">
+        <header class="mb-8 flex items-center justify-between">
+            <a href="/" class="text-dr-text-heading dark:text-dr-text-heading-dark text-4xl hover:opacity-80 transition-opacity">seq.re</a>
+            <button id="dark-mode-toggle" class="p-2 rounded-md bg-dr-bg-page dark:bg-dr-bg-page-dark"
+                onclick="toggleDarkMode()" aria-label="Toggle dark mode">
+                <svg id="sun-icon" class="w-5 h-5 hidden text-dr-orange dark:text-dr-orange-dark" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z">
+                    </path>
+                </svg>
+                <svg id="moon-icon" class="w-5 h-5 text-dr-indigo dark:text-dr-indigo-dark" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z">
+                    </path>
+                </svg>
+            </button>
+        </header>
+
+        <div id="readonly-banner" class="hidden mb-4 px-4 py-3 rounded-md bg-dr-bg-cream dark:bg-dr-bg-cream-dark text-sm text-dr-text-heading dark:text-dr-text-heading-dark">
+            This list was created by a newer version of seq.re and is shown read-only.
+        </div>
+
+        <!-- Password gate for encrypted lists -->
+        <div id="password-gate" class="hidden bg-dr-bg dark:bg-dr-bg-dark rounded-lg shadow-sm p-6">
+            <div class="flex items-center gap-2 mb-4">
+                <svg class="w-5 h-5 text-dr-emerald dark:text-dr-emerald-dark" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z">
+                    </path>
+                </svg>
+                <h2 class="text-dr-text-heading dark:text-dr-text-heading-dark">This task list is encrypted</h2>
+            </div>
+            <form id="gate-form" class="space-y-3">
+                <label for="gate-password" class="sr-only">Password</label>
+                <input id="gate-password" type="password" placeholder="Password" required autocomplete="current-password"
+                    class="w-full px-4 py-2 rounded-md focus:outline-none border-2 border-dr-border-secondary dark:border-dr-border-secondary-dark bg-dr-bg dark:bg-dr-bg-dark text-dr-text-heading dark:text-dr-text-heading-dark focus:border-dr-emerald dark:focus:border-dr-emerald-dark">
+                <p id="gate-error" class="hidden text-sm text-dr-red dark:text-dr-red-dark"></p>
+                <label class="flex items-center gap-2 text-sm text-dr-text-gray dark:text-dr-text-gray-light cursor-pointer">
+                    <input id="gate-remember" type="checkbox" class="w-4 h-4 rounded accent-dr-emerald dark:accent-dr-emerald-dark">
+                    Remember on this device (anyone using this device can open the list)
+                </label>
+                <button id="unlock-btn" type="submit"
+                    class="w-full text-white py-2 rounded-md transition-colors bg-dr-emerald dark:bg-dr-emerald-dark hover:opacity-90">
+                    Unlock
+                </button>
+            </form>
+        </div>
+
+        <!-- Main app -->
+        <div id="app" class="hidden bg-dr-bg dark:bg-dr-bg-dark rounded-lg shadow-sm p-6 pb-4 md:pb-5">
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+                <label for="list-name" class="sr-only">List name</label>
+                <input id="list-name" type="text" placeholder="Untitled list" maxlength="100"
+                    class="flex-1 min-w-32 text-lg font-medium bg-transparent focus:outline-none text-dr-text-heading dark:text-dr-text-heading-dark placeholder-dr-text-muted dark:placeholder-dr-text-muted-dark">
+                <button id="history-toggle"
+                    class="px-3 py-1.5 text-sm rounded-md bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark hover:bg-dr-bg-gray dark:hover:bg-dr-bg-gray-dark transition-colors">History</button>
+                <button id="share-btn"
+                    class="px-3 py-1.5 text-sm rounded-md bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark hover:bg-dr-bg-gray dark:hover:bg-dr-bg-gray-dark transition-colors">Share</button>
+                <button id="lock-btn"
+                    class="hidden px-3 py-1.5 text-sm rounded-md bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark hover:bg-dr-bg-gray dark:hover:bg-dr-bg-gray-dark transition-colors">Lock</button>
+            </div>
+            <div class="mb-6 text-sm text-dr-text-gray dark:text-dr-text-gray-light">
+                <span id="date-title"></span>
+            </div>
+
+            <!-- Today view -->
+            <div id="today-view">
+                <div id="overdue-section" class="hidden mb-4">
+                    <h3 class="text-sm font-medium text-dr-orange dark:text-dr-orange-dark mb-1">Overdue</h3>
+                    <div id="overdue-items" class="divide-y divide-dr-border dark:divide-dr-border-dark"></div>
+                </div>
+
+                <div id="today-items" class="divide-y divide-dr-border dark:divide-dr-border-dark"></div>
+
+                <div id="daily-section" class="hidden mt-4">
+                    <h3 class="text-sm font-medium text-dr-text-gray dark:text-dr-text-gray-light mb-1">Every day</h3>
+                    <div id="daily-items" class="divide-y divide-dr-border dark:divide-dr-border-dark"></div>
+                </div>
+
+                <p id="today-empty" class="hidden text-sm text-dr-text-muted dark:text-dr-text-muted-dark py-2">
+                    Nothing for today. Add a task below.
+                </p>
+
+                <form id="add-form" class="mt-10">
+                    <div class="flex gap-2">
+                        <label for="task-input" class="sr-only">New task</label>
+                        <input id="task-input" type="text" placeholder="Add a task…" maxlength="500" required
+                            class="flex-1 min-w-0 px-4 py-2 rounded-md focus:outline-none border-2 border-dr-border-secondary dark:border-dr-border-secondary-dark bg-dr-bg dark:bg-dr-bg-dark text-dr-text-heading dark:text-dr-text-heading-dark focus:border-dr-emerald dark:focus:border-dr-emerald-dark">
+                        <button type="submit"
+                            class="px-4 py-2 text-white rounded-md transition-colors bg-dr-emerald dark:bg-dr-emerald-dark hover:opacity-90">Add</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- History view -->
+            <div id="history-view" class="hidden">
+                <div class="flex items-center justify-between mb-2">
+                    <button id="history-prev" aria-label="Previous day"
+                        class="px-3 py-1.5 rounded-md bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark hover:bg-dr-bg-gray dark:hover:bg-dr-bg-gray-dark disabled:opacity-40 transition-colors">‹</button>
+                    <div class="text-center">
+                        <div id="history-date-title" class="text-dr-text-heading dark:text-dr-text-heading-dark font-medium"></div>
+                        <div id="history-day-stat" class="text-xs text-dr-text-muted dark:text-dr-text-muted-dark"></div>
+                    </div>
+                    <button id="history-next" aria-label="Next day"
+                        class="px-3 py-1.5 rounded-md bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark hover:bg-dr-bg-gray dark:hover:bg-dr-bg-gray-dark disabled:opacity-40 transition-colors">›</button>
+                </div>
+                <div id="history-items" class="divide-y divide-dr-border dark:divide-dr-border-dark"></div>
+                <p id="history-stats" class="mt-4 text-sm text-dr-text-gray dark:text-dr-text-gray-light"></p>
+            </div>
+
+            <div class="mt-3 flex items-center text-sm">
+                <div id="kind-options" class="flex gap-4">
+                    <label class="flex items-center gap-1.5 cursor-pointer text-dr-text-gray dark:text-dr-text-gray-light">
+                        <input type="radio" name="task-kind" value="once" form="add-form" checked
+                            class="w-4 h-4 accent-dr-emerald dark:accent-dr-emerald-dark">
+                        Once
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer text-dr-text-gray dark:text-dr-text-gray-light">
+                        <input type="radio" name="task-kind" value="daily" form="add-form"
+                            class="w-4 h-4 accent-dr-emerald dark:accent-dr-emerald-dark">
+                        Every day
+                    </label>
+                </div>
+                <span class="ml-auto flex items-center gap-1.5 text-dr-text-gray dark:text-dr-text-gray-light">
+                    <span id="sync-dot" class="inline-block w-2 h-2 rounded-full bg-dr-emerald dark:bg-dr-emerald-dark"></span>
+                    <span id="sync-label">Saved</span>
+                </span>
+            </div>
+        </div>
+
+        <p class="mt-4 text-xs text-dr-text-muted dark:text-dr-text-muted-dark">
+            Lists auto-delete after 90 days of inactivity. Anyone with the link can open a list, so use a password
+            for private ones.
+        </p>
+
+        <!-- Share modal -->
+        <div id="share-modal" class="hidden fixed inset-0 z-30 flex items-center justify-center bg-black/50 px-4">
+            <div class="bg-dr-bg dark:bg-dr-bg-dark rounded-lg shadow-lg p-6 w-full max-w-sm">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-dr-text-heading dark:text-dr-text-heading-dark font-medium">Open on another device</h3>
+                    <button id="share-close" aria-label="Close"
+                        class="text-dr-text-muted dark:text-dr-text-muted-dark hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark px-1">×</button>
+                </div>
+                <div class="flex justify-center mb-4">
+                    <div id="qr-container" class="bg-white p-3 rounded-md"></div>
+                </div>
+                <div class="flex gap-2">
+                    <label for="share-link" class="sr-only">List link</label>
+                    <input id="share-link" type="text" readonly
+                        class="flex-1 min-w-0 px-3 py-2 text-sm rounded-md border-2 border-dr-border-secondary dark:border-dr-border-secondary-dark bg-dr-bg-subtle dark:bg-dr-bg-subtle-dark text-dr-text-heading dark:text-dr-text-heading-dark focus:outline-none">
+                    <button id="share-copy" onclick="copyFromInput('share-link', 'share-copy')" aria-label="Copy link"
+                        class="px-3 py-2 rounded-md bg-dr-emerald dark:bg-dr-emerald-dark text-white hover:opacity-90 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+                {{if .Encrypted}}
+                <p class="mt-3 text-xs text-dr-text-muted dark:text-dr-text-muted-dark">
+                    The other device will need the password.
+                </p>
+                {{end}}
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-8 pt-6 border-t border-dr-border dark:border-dr-border-dark">
+            <div class="flex flex-wrap items-center gap-4 text-sm text-dr-text-gray dark:text-dr-text-gray-light">
+                <a href="https://github.com/piheta/seq.re"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark"
+                    target="_blank">GitHub</a>
+                <a href="https://github.com/piheta/seq.re?tab=readme-ov-file#cli"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark"
+                    target="_blank">CLI</a>
+                <a href="https://github.com/piheta/seq.re?tab=readme-ov-file#server-deployment"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark"
+                    target="_blank">Host Your Own</a>
+                <a href="/privacy"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark">Privacy
+                    Policy</a>
+                <a href="https://github.com/piheta/seq.re/blob/main/LICENSE"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark"
+                    target="_blank">License</a>
+                {{if .ContactEmail}}
+                <a href="mailto:{{.ContactEmail}}"
+                    class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark">Contact</a>
+                {{end}}
+                {{if .Version}}
+                <span class="sm:ml-auto text-dr-text-muted dark:text-dr-text-muted-dark">{{.Version}}</span>
+                {{end}}
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const BOOT = {
+            id: "{{.ID}}",
+            data: "{{.Data}}",
+            encrypted: {{.Encrypted}},
+            salt: "{{.Salt}}",
+            kdfIterations: {{.KDFIterations}},
+            version: {{.Version}}
+        };
+    </script>
+    <script src="/static/tasks.js"></script>
+</body>
+
+</html>

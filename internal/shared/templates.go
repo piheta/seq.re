@@ -14,6 +14,7 @@ type TemplateService struct {
 	error         *template.Template
 	redirect      *template.Template
 	imageDecrypt  *template.Template
+	tasks         *template.Template
 	index         *template.Template
 	partials      *template.Template
 	version       string
@@ -29,6 +30,7 @@ func NewTemplateService(version, contactEmail string) *TemplateService {
 		error:         template.Must(template.ParseFiles("web/templates/error.html")),
 		redirect:      template.Must(template.ParseFiles("web/templates/redirect.html")),
 		imageDecrypt:  template.Must(template.ParseFiles("web/templates/image-decrypt.html")),
+		tasks:         template.Must(template.ParseFiles("web/templates/tasks.html")),
 		index:         loadIndexTemplate(),
 		partials:      template.Must(template.ParseGlob("web/templates/partials/*.html")),
 		version:       version,
@@ -43,6 +45,10 @@ func loadIndexTemplate() *template.Template {
 
 func (ts *TemplateService) RenderContentViewer(w io.Writer, data any) error {
 	return ts.contentViewer.Execute(w, ts.mergeFooterData(data))
+}
+
+func (ts *TemplateService) RenderTasksPage(w io.Writer, data any) error {
+	return ts.tasks.Execute(w, ts.mergeFooterData(data))
 }
 
 func (ts *TemplateService) RenderResult(w io.Writer, data any) error {

@@ -5,6 +5,7 @@ import (
 	"github.com/piheta/seq.re/internal/features/link"
 	"github.com/piheta/seq.re/internal/features/paste"
 	"github.com/piheta/seq.re/internal/features/secret"
+	"github.com/piheta/seq.re/internal/features/tasks"
 	"github.com/prometheus/client_golang/prometheus"
 )
 
@@ -130,6 +131,47 @@ func (c *PasteCollector) Collect(ch chan<- prometheus.Metric) {
 
 	ch <- prometheus.MustNewConstMetric(c.encryptedPastes, prometheus.GaugeValue, float64(encrypted))
 	ch <- prometheus.MustNewConstMetric(c.unencryptedPastes, prometheus.GaugeValue, float64(unencrypted))
+}
+
+type TaskListCollector struct {
+	taskListRepo         *tasks.TaskListRepo
+	encryptedTaskLists   *prometheus.Desc
+	unencryptedTaskLists *prometheus.Desc
+}
+
+func NewTaskListCollector(taskListRepo *tasks.TaskListRepo) *TaskListCollector {
+	return &TaskListCollector{
+		taskListRepo: taskListRepo,
+		encryptedTaskLists: prometheus.NewDesc(
+			"seqre_tasklists_encrypted_total",
+			"Total number of encrypted task lists in the database",
+			nil,
+			nil,
+		),
+		unencryptedTaskLists: prometheus.NewDesc(
+			"seqre_tasklists_unencrypted_total",
+			"Total number of unencrypted task lists in the database",
+			nil,
+			nil,
+		),
+	}
+}
+
+func (c *TaskListCollector) Describe(ch chan<- *prometheus.Desc) {
+	ch <- c.encryptedTaskLists
+	ch <- c.unencryptedTaskLists
+}
+
+func (c *TaskListCollector) Collect(ch chan<- prometheus.Metric) {
+	encrypted, unencrypted, err := c.taskListRepo.CountTaskLists()
+	if err != nil {
+		ch <- prometheus.MustNewConstMetric(c.encryptedTaskLists, prometheus.GaugeValue, 0)
+		ch <- prometheus.MustNewConstMetric(c.unencryptedTaskLists, prometheus.GaugeValue, 0)
+		return
+	}
+
+	ch <- prometheus.MustNewConstMetric(c.encryptedTaskLists, prometheus.GaugeValue, float64(encrypted))
+	ch <- prometheus.MustNewConstMetric(c.unencryptedTaskLists, prometheus.GaugeValue, float64(unencrypted))
 }
 
 type SecretCollector struct {
