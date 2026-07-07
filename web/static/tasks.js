@@ -552,7 +552,6 @@ async function startApp(doc) {
 
     document.getElementById('password-gate').classList.add('hidden');
     document.getElementById('app').classList.remove('hidden');
-    document.getElementById('lock-btn').classList.toggle('hidden', !BOOT.encrypted);
 
     setStatus('saved');
     render();
@@ -583,14 +582,6 @@ async function tryUnlock(password, remember) {
         btn.disabled = false;
         btn.textContent = 'Unlock';
     }
-}
-
-function lockList() {
-    try {
-        sessionStorage.removeItem(keyCacheName());
-        localStorage.removeItem(keyCacheName());
-    } catch { }
-    location.reload();
 }
 
 async function boot() {
@@ -630,8 +621,6 @@ function initTasksApp() {
         e.preventDefault();
         tryUnlock(document.getElementById('gate-password').value, document.getElementById('gate-remember').checked);
     });
-
-    document.getElementById('lock-btn').addEventListener('click', lockList);
 
     document.getElementById('add-form').addEventListener('submit', e => {
         e.preventDefault();
