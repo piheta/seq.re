@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/dgraph-io/badger/v4"
 	"github.com/piheta/apicore/apierr"
@@ -61,9 +62,10 @@ func (h *TaskListHandler) CreateTaskList(w http.ResponseWriter, r *http.Request)
 	listURL := fmt.Sprintf("%s%s/t/%s", config.Config.RedirectHost, config.Config.RedirectPort, list.ID)
 
 	return response.JSON(w, 201, TaskListMetaResponse{
-		ID:      list.ID,
-		URL:     listURL,
-		Version: list.Version,
+		ID:        list.ID,
+		URL:       listURL,
+		Version:   list.Version,
+		ExpiresAt: list.ExpiresAt.UTC().Format(time.RFC3339),
 	})
 }
 
@@ -97,6 +99,7 @@ func (h *TaskListHandler) GetTaskList(w http.ResponseWriter, r *http.Request) er
 		Salt:          list.Salt,
 		KDFIterations: list.KDFIterations,
 		Version:       list.Version,
+		ExpiresAt:     list.ExpiresAt.UTC().Format(time.RFC3339),
 	})
 }
 
@@ -142,7 +145,11 @@ func (h *TaskListHandler) SaveTaskList(w http.ResponseWriter, r *http.Request) e
 	}
 
 	w.Header().Set("Cache-Control", "no-store")
-	return response.JSON(w, 200, TaskListMetaResponse{ID: list.ID, Version: list.Version})
+	return response.JSON(w, 200, TaskListMetaResponse{
+		ID:        list.ID,
+		Version:   list.Version,
+		ExpiresAt: list.ExpiresAt.UTC().Format(time.RFC3339),
+	})
 }
 
 // ServeTasksPage renders the task list web app
@@ -169,13 +176,15 @@ func (h *TaskListHandler) ServeTasksPage(w http.ResponseWriter, r *http.Request)
 
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	// ListVersion, not Version: the footer's Version is the seq.re build.
 	data := map[string]any{
 		"ID":            list.ID,
 		"Data":          list.Data,
 		"Encrypted":     list.Encrypted,
 		"Salt":          list.Salt,
 		"KDFIterations": list.KDFIterations,
-		"Version":       list.Version,
+		"ListVersion":   list.Version,
+		"ExpiresAt":     list.ExpiresAt.UTC().Format(time.RFC3339),
 	}
 	return h.templateService.RenderTasksPage(w, data)
 }

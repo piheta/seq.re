@@ -26,7 +26,8 @@
     </style>
 </head>
 
-<body class="min-h-screen py-8 px-4 sm:pt-[24vh] bg-dr-bg-page dark:bg-dr-bg-page-dark text-dr-text dark:text-dr-text-dark">
+<body
+    class="min-h-screen py-8 px-4 sm:pt-headroom bg-dr-bg-page dark:bg-dr-bg-page-dark text-dr-text dark:text-dr-text-dark">
     <div class="max-w-2xl mx-auto">
         <header class="mb-8 flex justify-between items-center">
             <h1 class="text-4xl text-dr-text-heading dark:text-dr-text-heading-dark">seq.re</h1>
@@ -124,14 +125,9 @@
                 hx-trigger="load" hx-swap="innerHTML">
                 <!-- Content will be loaded here -->
             </div>
-
-            <p id="expiry-note" class="mt-3 text-center text-xs text-dr-text-muted dark:text-dr-text-muted-dark">
-                <span id="expiry-note-links">Links are only active for 7 days, after which they're automatically deleted.</span>
-                <span id="expiry-note-tasks" class="hidden">Lists auto-delete after 90 days of inactivity. Anyone with the link can open a list, so use a password for private ones.</span>
-            </p>
         </main>
 
-        <footer class="mt-4 pt-6 border-t border-dr-border dark:border-dr-border-dark">
+        <footer class="mt-6 pt-6 border-t border-dr-border dark:border-dr-border-dark">
             <div class="flex flex-wrap items-center gap-4 text-sm text-dr-text-gray dark:text-dr-text-gray-light">
                 <a href="https://github.com/piheta/seq.re"
                     class="transition-colors text-dr-text-gray dark:text-dr-text-gray-light hover:text-dr-text-heading dark:hover:text-dr-text-heading-dark"

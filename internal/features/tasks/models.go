@@ -37,11 +37,13 @@ type TaskListResponse struct {
 	Salt          string `json:"salt,omitempty"`
 	KDFIterations int    `json:"kdfIterations,omitempty"`
 	Version       int    `json:"version"`
+	ExpiresAt     string `json:"expiresAt"` // RFC3339, moves out on every save
 }
 
 // TaskListMetaResponse is returned by create (with URL) and save (without).
 type TaskListMetaResponse struct {
-	ID      string `json:"id"`
-	URL     string `json:"url,omitempty"`
-	Version int    `json:"version"`
+	ID        string `json:"id"`
+	URL       string `json:"url,omitempty"`
+	Version   int    `json:"version"`
+	ExpiresAt string `json:"expiresAt"` // RFC3339, moves out on every save
 }

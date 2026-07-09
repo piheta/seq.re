@@ -67,6 +67,12 @@
   --color-dr-bg-blue-dark: #0551f7;
   --color-dr-bg-blue-hover: #1d4ed8;
   --color-dr-bg-blue-hover-dark: #0f4af0;
+
+  /* Headroom above the card. 24vh once the screen is tall enough (~1005px+),
+     otherwise a share of whatever the viewport can spare, where 44rem is the
+     tallest card plus its bottom padding. Uncapped, a laptop keeps the full
+     24vh and pushes the card off-screen. */
+  --spacing-headroom: min(24vh, max(2rem, (100vh - 44rem) * 0.8));
 }
 
 @variant dark (&:where(.dark, .dark *));

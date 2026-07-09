@@ -17,5 +17,7 @@
     </button>
 </div>
 {{if .Warning}}
-<p class="text-sm mt-2 text-dr-text-muted dark:text-dr-text-muted-dark">⚠️ {{.Warning}}</p>
+<p class="text-sm mt-2 text-dr-text-muted dark:text-dr-text-muted-dark">⚠️ {{.Warning}} Active for 7 days.</p>
+{{else}}
+<p class="text-sm mt-2 text-dr-text-muted dark:text-dr-text-muted-dark">Link active for 7 days.</p>
 {{end}}

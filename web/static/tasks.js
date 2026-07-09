@@ -19,6 +19,7 @@ const state = {
     historyDate: null,
     renderedDate: null,
     saveTimer: null,
+    expiresAt: 0,      // ms epoch; every save pushes it 90 days out again
 };
 
 // ===== Date utilities (local calendar dates as "YYYY-MM-DD" strings) =====
@@ -253,6 +254,32 @@ function setStatus(status) {
     label.textContent = text;
 }
 
+// A long list needs the space the CSS headroom would otherwise waste, so give it
+// only a share of what is actually spare. Runs once on load: recomputing as tasks
+// are added or removed would shift the whole page under the user's cursor.
+function fitHeadroom() {
+    if (window.innerWidth < 640) return; // below sm: the headroom rule doesn't apply
+    const style = getComputedStyle(document.body);
+    const floor = parseFloat(style.paddingBottom);
+    const spare = window.innerHeight - document.getElementById('page').offsetHeight - floor;
+    const headroom = Math.min(parseFloat(style.paddingTop), Math.max(floor, spare * 0.8));
+    document.body.style.paddingTop = `${Math.round(headroom)}px`;
+}
+
+function setExpiry(iso) {
+    const t = Date.parse(iso || '');
+    if (isNaN(t)) return;
+    state.expiresAt = t;
+    renderExpiry();
+}
+
+function renderExpiry() {
+    if (!state.expiresAt) return;
+    const days = Math.max(0, Math.ceil((state.expiresAt - Date.now()) / 86400000));
+    document.getElementById('expiry-note').textContent =
+        `Deletes in ${days} ${days === 1 ? 'day' : 'days'} of inactivity`;
+}
+
 async function serializeDoc() {
     const json = JSON.stringify(state.doc);
     return state.key ? await encrypt(json, state.key) : json;
@@ -277,6 +304,7 @@ async function pullAndMerge() {
     const body = await res.json();
     state.doc = mergeDocs(await decodeDoc(body.data), state.doc);
     state.baseVersion = body.version;
+    setExpiry(body.expiresAt);
     render();
 }
 
@@ -295,6 +323,7 @@ async function doSave() {
             if (res.ok) {
                 const body = await res.json();
                 state.baseVersion = body.version;
+                setExpiry(body.expiresAt);
                 setStatus(state.dirty ? 'saving' : 'saved');
                 if (state.dirty) setTimeout(doSave, 0);
                 return;
@@ -333,6 +362,7 @@ async function refreshFromServer() {
         const res = await fetch(`/api/tasks/${BOOT.id}`, { cache: 'no-store' });
         if (!res.ok) return;
         const body = await res.json();
+        setExpiry(body.expiresAt);
         if (body.version > state.baseVersion) {
             state.doc = mergeDocs(await decodeDoc(body.data), state.doc);
             state.baseVersion = body.version;
@@ -548,6 +578,7 @@ function keyCacheName() {
 async function startApp(doc) {
     state.doc = migrateDoc(doc);
     state.baseVersion = BOOT.version;
+    setExpiry(BOOT.expiresAt);
     rememberList();
 
     document.getElementById('password-gate').classList.add('hidden');
@@ -555,6 +586,7 @@ async function startApp(doc) {
 
     setStatus('saved');
     render();
+    requestAnimationFrame(fitHeadroom);
     document.getElementById('task-input').focus();
 }
 
@@ -693,6 +725,7 @@ function initTasksApp() {
     window.addEventListener('pagehide', flushSave);
     setInterval(() => {
         if (state.doc && state.renderedDate !== localDateStr()) render();
+        renderExpiry();
     }, 60 * 1000);
 
     boot();
