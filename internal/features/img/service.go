@@ -114,6 +114,8 @@ func (s *ImageService) getFileExtension(contentType string, encrypted bool) stri
 		return ".gif"
 	case "image/webp":
 		return ".webp"
+	case "image/avif":
+		return ".avif"
 	default:
 		return ".bin"
 	}

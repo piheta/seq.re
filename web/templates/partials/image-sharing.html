@@ -7,23 +7,52 @@
             </path>
         </svg>
         <h2 class="text-dr-text-heading dark:text-dr-text-heading-dark">Image Sharing</h2>
+
+        <div class="relative ml-auto flex items-center">
+            <label for="filetype-select" class="sr-only">Convert to</label>
+            <select id="filetype-select" onchange="handleFiletypeChange()"
+                class="appearance-none border-0 bg-transparent rounded-md py-1 pl-2 pr-7 text-sm focus:outline-none text-dr-text-gray dark:text-dr-text-gray-light hover:bg-dr-bg-subtle dark:hover:bg-dr-bg-subtle-dark">
+                <option value="" selected>Same filetype</option>
+                <option value="image/png">PNG</option>
+                <option value="image/jpeg">JPEG</option>
+                <option value="image/webp">WebP</option>
+                <option value="image/avif">AVIF</option>
+            </select>
+            <svg class="pointer-events-none absolute right-2 w-3.5 h-3.5 text-dr-text-muted dark:text-dr-text-muted-dark"
+                fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"
+                aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+            </svg>
+        </div>
     </div>
 
-    <label id="drop-zone"
-        class="flex items-center justify-center w-full px-4 py-8 border-2 border-dashed rounded-md cursor-pointer transition-colors border-dr-border-secondary dark:border-dr-border-secondary-dark hover:border-dr-green dark:hover:border-dr-green-dark"
+    <label id="drop-zone" for="image-input"
+        class="group relative flex items-center justify-center w-full border-2 border-dashed rounded-md cursor-pointer transition-colors border-dr-border-secondary dark:border-dr-border-secondary-dark hover:border-dr-green dark:hover:border-dr-green-dark"
         ondrop="handleDrop(event)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)">
-        <div class="text-center">
+        <div id="drop-placeholder" class="text-center px-4 py-8">
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide lucide-cloud-upload-icon lucide-cloud-upload w-8 h-8 mx-auto mb-2 text-dr-text-muted dark:text-dr-text-muted-dark">
-                <path d="M12 13v8" />
-                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-                <path d="m8 17 4-4 4 4" />
+                class="lucide lucide-image-up-icon lucide-image-up w-8 h-8 mx-auto mb-2 text-dr-text-muted dark:text-dr-text-muted-dark">
+                <path d="M10.3 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10l-3.1-3.1a2 2 0 0 0-2.814.014L6 21" />
+                <path d="m14 19.5 3-3 3 3" />
+                <path d="M17 22v-5.5" />
+                <circle cx="9" cy="9" r="2" />
             </svg>
             <span class="text-dr-text-gray dark:text-dr-text-gray-light" id="file-label">Click, drag, or paste
                 image</span>
         </div>
-        <input id="image-input" type="file" name="image" accept="image/*" class="hidden"
+        <div id="drop-preview" class="hidden relative w-full">
+            <img id="preview-img" class="w-full max-h-80 object-contain rounded-md" alt="Preview">
+            <button type="button" onclick="handleResetClick(event)" aria-label="Remove image"
+                class="absolute top-2 right-2 flex items-center justify-center w-7 h-7 rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:bg-black/80 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 6 6 18" />
+                    <path d="m6 6 12 12" />
+                </svg>
+            </button>
+        </div>
+        <input id="image-input" type="file" name="image" accept="image/*,.heic,.heif" class="hidden"
             onchange="handleFileSelect(this)" />
     </label>
 
@@ -38,16 +67,20 @@
         <div class="relative flex items-center gap-1.5">
             <label class="flex items-center gap-2 cursor-pointer">
                 <input type="radio" name="mode" value="encrypted"
-                    class="w-4 h-4 rounded-full accent-dr-green dark:accent-dr-green-dark" onchange="resetImageUpload()" />
+                    class="w-4 h-4 rounded-full accent-dr-green dark:accent-dr-green-dark"
+                    onchange="resetImageUpload()" />
                 <span class="text-dr-text-body dark:text-dr-text-body-dark">Encrypted</span>
             </label>
             <span class="group inline-flex items-center" tabindex="0" aria-label="About encrypted images">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 16v-4" />
                     <path d="M12 8h.01" />
                 </svg>
-                <span role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
+                <span role="tooltip"
+                    class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
                     Encrypted in your browser. No preview in Teams or Discord. Links are longer.
                 </span>
             </span>
@@ -60,23 +93,19 @@
                 <span class="text-dr-text-body dark:text-dr-text-body-dark">One-time</span>
             </label>
             <span class="group inline-flex items-center" tabindex="0" aria-label="About one-time images">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    class="w-4 h-4 text-dr-text-muted dark:text-dr-text-muted-dark cursor-help" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 16v-4" />
                     <path d="M12 8h.01" />
                 </svg>
-                <span role="tooltip" class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
+                <span role="tooltip"
+                    class="pointer-events-none absolute bottom-full left-0 z-20 mb-2 w-60 rounded-md bg-dr-text-heading px-3 py-2 text-xs leading-snug text-white opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus:opacity-100 dark:bg-dr-bg-gray-dark dark:text-dr-text-body-dark">
                     Opens a reveal page, no preview in Teams or Discord. Deleted after reveal.
                 </span>
             </span>
         </div>
-    </div>
-
-    <!-- Image Preview -->
-    <div id="image-preview" class="hidden mt-4">
-        <img id="preview-img"
-            class="w-full max-h-80 object-contain rounded-md border border-dr-border-secondary dark:border-dr-border-secondary-dark"
-            alt="Preview">
     </div>
 
     <div id="image-result"></div>
@@ -105,14 +134,96 @@
     });
 
     function resetImageUpload() {
-        // Hide preview and result
-        document.getElementById('image-preview').classList.add('hidden');
+        // Swap preview back to the empty drop-zone placeholder
+        document.getElementById('drop-preview').classList.add('hidden');
+        document.getElementById('drop-placeholder').classList.remove('hidden');
+        document.getElementById('preview-img').removeAttribute('src');
         document.getElementById('image-result').innerHTML = '';
 
-        // Reset file input and label
+        // Reset file input, stored source file and label
         const fileInput = document.getElementById('image-input');
         fileInput.value = '';
+        fileInput._sourceFile = null;
         document.getElementById('file-label').textContent = 'Click, drag, or paste image';
+    }
+
+    // Re-convert and re-upload the current image when the target format changes
+    function handleFiletypeChange() {
+        const sourceFile = document.getElementById('image-input')._sourceFile;
+        if (sourceFile) {
+            processFile(sourceFile);
+        }
+    }
+
+    // X button on the preview: reset without re-opening the file picker (the preview lives in a <label>)
+    function handleResetClick(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        resetImageUpload();
+    }
+
+    // HEIC/HEIF files can't be decoded by createImageBitmap in most browsers (only Safari).
+    function isHeic(file) {
+        return /image\/hei[cf]/i.test(file.type || '') || /\.hei[cf]$/i.test(file.name || '');
+    }
+
+    // Lazy-load the vendored HEIC decoder (heic-to CSP build) only when a HEIC file
+    // is actually uploaded. Cached on window so it survives htmx tab re-swaps (the
+    // inline script re-runs each time). Resolves to the heicTo() decode function.
+    function ensureHeicDecoder() {
+        if (!window.__heicToPromise) {
+            window.__heicToPromise = import('/static/heic-to.csp.js')
+                .then((mod) => mod.heicTo)
+                .catch(() => {
+                    window.__heicToPromise = null;
+                    throw new Error('Failed to load the HEIC decoder');
+                });
+        }
+        return window.__heicToPromise;
+    }
+
+    // Convert an image File to the target mime type using a canvas.
+    // Throws if the browser can't encode the requested format (e.g. AVIF in Safari/Firefox).
+    async function convertImage(file, targetType) {
+        const originalName = file.name || 'image';
+
+        // HEIC can't be drawn to a canvas directly; decode it to PNG via WASM first.
+        if (isHeic(file)) {
+            const heicTo = await ensureHeicDecoder();
+            const decoded = await heicTo({blob: file, type: 'image/png'});
+            file = Array.isArray(decoded) ? decoded[0] : decoded;
+            // HEIC can't be kept as-is (browsers can't display it), so default to JPEG.
+            if (!targetType) {
+                targetType = 'image/jpeg';
+            }
+        }
+
+        const bitmap = await createImageBitmap(file);
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
+        const ctx = canvas.getContext('2d');
+        // JPEG has no alpha channel; flatten transparency onto white
+        if (targetType === 'image/jpeg') {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        ctx.drawImage(bitmap, 0, 0);
+        if (bitmap.close) {
+            bitmap.close();
+        }
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, targetType, 0.92));
+        // Browsers fall back to PNG when a format isn't supported; detect that mismatch.
+        if (!blob || blob.type !== targetType) {
+            const label = targetType.split('/')[1].toUpperCase();
+            throw new Error(`Your browser can't convert to ${label}.`);
+        }
+
+        const subtype = targetType.split('/')[1];
+        const ext = subtype === 'jpeg' ? 'jpg' : subtype;
+        const baseName = originalName.replace(/\.[^.]+$/, '');
+        return new File([blob], `${baseName}.${ext}`, {type: targetType});
     }
 
     function handleDragOver(event) {
@@ -138,8 +249,8 @@
 
         const files = event.dataTransfer.files;
         if (files && files[0]) {
-            // Check if it's an image
-            if (files[0].type.startsWith('image/')) {
+            // Check if it's an image (HEIC may report an empty MIME type)
+            if (files[0].type.startsWith('image/') || isHeic(files[0])) {
                 processFile(files[0]);
             } else {
                 document.getElementById('image-result').innerHTML = '<div class="mt-4 text-dr-orange dark:text-dr-orange-dark">Please drop an image file</div>';
@@ -156,21 +267,45 @@
     }
 
     async function processFile(file) {
-        document.getElementById('file-label').textContent = file.name;
+        // Remember the original file so a format change can re-convert it
+        document.getElementById('image-input')._sourceFile = file;
 
-        // Show preview
-        const previewDiv = document.getElementById('image-preview');
-        const previewImg = document.getElementById('preview-img');
+        const resultDiv = document.getElementById('image-result');
+        const formatSelect = document.getElementById('filetype-select');
 
+        // HEIC can't be kept as-is (browsers can't display it), so it always
+        // becomes JPEG under "Same filetype". Reflect that in the dropdown so the
+        // .jpg output is visible rather than a silent surprise.
+        if (isHeic(file) && formatSelect.value === '') {
+            formatSelect.value = 'image/jpeg';
+        }
+
+        const targetType = formatSelect.value;
+
+        // Convert if a different target format is chosen, or if it's HEIC (which
+        // browsers can't display as-is and must be decoded/transcoded).
+        let uploadFile = file;
+        if (isHeic(file) || (targetType && targetType !== file.type)) {
+            resultDiv.innerHTML = '<div class="mt-4 text-dr-text-gray dark:text-dr-text-gray-light">Processing image...</div>';
+            try {
+                uploadFile = await convertImage(file, targetType);
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="mt-4 text-dr-orange dark:text-dr-orange-dark">Error: ${error.message}</div>`;
+                return;
+            }
+        }
+
+        // Show preview in place of the drop-zone field
         const reader = new FileReader();
         reader.onload = function (e) {
-            previewImg.src = e.target.result;
-            previewDiv.classList.remove('hidden');
+            document.getElementById('preview-img').src = e.target.result;
+            document.getElementById('drop-placeholder').classList.add('hidden');
+            document.getElementById('drop-preview').classList.remove('hidden');
         };
-        reader.readAsDataURL(file);
+        reader.readAsDataURL(uploadFile);
 
         // Auto-upload after showing preview
-        await uploadImage(file);
+        await uploadImage(uploadFile);
     }
 
     async function uploadImage(file) {
@@ -248,10 +383,9 @@
                 resultDiv.innerHTML = html;
             }
 
-            // Reset file input (but keep preview visible)
-            const fileInput = document.getElementById('image-input');
-            fileInput.value = '';
-            document.getElementById('file-label').textContent = 'Click, drag or paste image';
+            // Clear the file input so re-selecting the same file fires onchange again
+            // (keep the preview visible)
+            document.getElementById('image-input').value = '';
         } catch (error) {
             resultDiv.innerHTML = `<div class="mt-4 text-dr-orange dark:text-dr-orange-dark">Error: ${error.message}</div>`;
         }

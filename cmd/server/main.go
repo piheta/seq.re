@@ -140,7 +140,7 @@ func main() {
 
 	server := &http.Server{
 		Addr:         ":8080",
-		Handler:      mw.SecurityHeaders(mw.RequestLogger(localmw.NewPrometheusMiddleware()(mux))),
+		Handler:      mw.SecurityHeaders(localmw.AllowBlobWorkerCSP(mw.RequestLogger(localmw.NewPrometheusMiddleware()(mux)))),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  60 * time.Second,

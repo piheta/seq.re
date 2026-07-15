@@ -1,0 +1,31 @@
+heic-to.csp.js — third-party vendored asset
+============================================
+
+Source:  heic-to v1.5.2 (https://github.com/hoppergee/heic-to)
+File:    dist/csp/heic-to.min.js  (the "CSP" build — uses libheif-without-unsafe-eval)
+Obtained from: https://cdn.jsdelivr.net/npm/heic-to@1.5.2/dist/csp/heic-to.min.js
+Purpose: Client-side HEIC/HEIF decoding in the browser for the image tab.
+         Loaded via dynamic import() only when a user uploads a .heic/.heif file.
+
+Why the "csp" build
+-------------------
+heic-to's default and IIFE builds use a libheif runtime that requires
+'unsafe-eval' in the Content-Security-Policy. This "csp" build instead bundles
+libheif-without-unsafe-eval, so it runs under a strict script-src and only needs
+"worker-src blob:" (the decoder runs in a blob-URL Web Worker). See
+internal/middleware/csp.go for where that directive is added.
+
+Licensing
+---------
+- heic-to is licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+- It bundles libheif 1.22.2 (and libde265), also LGPL-3.0, compiled to WebAssembly.
+
+This file is vendored UNMODIFIED and loaded dynamically; per LGPL-3.0 it can be
+replaced by an equivalent build. Do not edit heic-to.csp.js in place. To update,
+re-download the corresponding release's dist/csp/heic-to.min.js and refresh this note.
+
+The upstream license text is kept alongside this file as heic-to.LICENSE.txt.
+
+References:
+- heic-to (LGPL-3.0):  https://github.com/hoppergee/heic-to
+- libheif (LGPL-3.0):  https://github.com/strukturag/libheif
